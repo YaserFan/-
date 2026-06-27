@@ -1,0 +1,610 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:root {
+  --primary: #075e54;
+  --primary-light: #128c7e;
+  --bg: #e5ddd5;
+  --sent: #dcf8c6;
+  --received: #fff;
+  --text: #303030;
+  --text-light: #667781;
+  --danger: #ef5350;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.1);
+  --shadow-md: 0 2px 8px rgba(0,0,0,0.15);
+  --shadow-lg: 0 10px 30px rgba(0,0,0,0.3);
+}
+
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: #1a1a1a;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* شاشة التحميل */
+.splash-screen {
+  position: fixed;
+  inset: 0;
+  background: var(--primary);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  z-index: 9999;
+  animation: fadeOut 0.5s ease 2.5s forwards;
+  pointer-events: none;
+}
+
+.splash-logo { font-size: 80px; animation: bounce 1s infinite; }
+.splash-title { font-size: 32px; font-weight: bold; margin-top: 20px; }
+.splash-subtitle { opacity: 0.9; margin-top: 10px; }
+.splash-loader { width: 200px; height: 4px; background: rgba(255,255,255,0.3); border-radius: 4px; margin-top: 30px; overflow: hidden; }
+.loader-bar { height: 100%; background: white; animation: loading 1.5s infinite; }
+
+@keyframes loading {
+  0% { width: 0%; margin-left: 0; }
+  50% { width: 100%; margin-left: 0; }
+  100% { width: 0%; margin-left: 100%; }
+}
+@keyframes bounce {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-20px); }
+}
+@keyframes fadeOut {
+  to { opacity: 0; visibility: hidden; }
+}
+
+/* إطار الهاتف */
+.phone-frame {
+  width: 100%;
+  max-width: 430px;
+  height: 100vh;
+  max-height: 900px;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  position: relative;
+}
+
+@media (min-width: 431px) {
+  .phone-frame {
+    height: 95vh;
+    border-radius: 30px;
+    margin: 10px;
+  }
+}
+
+/* شريط الحالة */
+.status-bar {
+  background: var(--primary);
+  color: white;
+  padding: 8px 20px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+}
+
+/* الهيدر */
+.chat-header {
+  background: var(--primary);
+  padding: 10px 15px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  z-index: 5;
+}
+
+.back-btn {
+  background: none;
+  border: none;
+  color: white;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.profile-area {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.avatar-wrapper {
+  position: relative;
+  width: 42px;
+  height: 42px;
+}
+
+.avatar-img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid rgba(255,255,255,0.4);
+}
+
+.online-dot {
+  position: absolute;
+  bottom: 1px;
+  right: 1px;
+  width: 12px;
+  height: 12px;
+  background: #25d366;
+  border: 2px solid var(--primary);
+  border-radius: 50%;
+}
+
+.contact-name { color: white; font-size: 17px; font-weight: 600; }
+.contact-status { color: rgba(255,255,255,0.85); font-size: 13px; }
+
+.header-buttons { display: flex; gap: 5px; }
+.icon-btn {
+  background: none; border: none; color: white;
+  font-size: 20px; cursor: pointer; padding: 6px;
+  border-radius: 50%; transition: background 0.2s;
+}
+.icon-btn:hover { background: rgba(255,255,255,0.15); }
+
+/* منطقة الرسائل */
+.messages-area {
+  flex: 1;
+  background: var(--bg);
+  background-image: radial-gradient(circle at 20% 30%, rgba(255,255,255,0.1) 0%, transparent 25%);
+  position: relative;
+}
+
+.messages-list {
+  height: 100%;
+  overflow-y: auto;
+  padding: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  scroll-behavior: smooth;
+}
+
+.messages-list::-webkit-scrollbar { width: 4px; }
+.messages-list::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.2); border-radius: 4px; }
+
+/* فقاعات المحادثة */
+.message-row {
+  display: flex;
+  margin: 2px 0;
+}
+
+.message-sent { justify-content: flex-end; }
+.message-received { justify-content: flex-start; }
+
+.bubble {
+  max-width: 75%;
+  padding: 6px 10px;
+  border-radius: 8px;
+  box-shadow: var(--shadow-sm);
+  animation: slideUp 0.25s ease;
+  position: relative;
+}
+
+.message-sent .bubble {
+  background: var(--sent);
+  border-top-right-radius: 2px;
+}
+
+.message-received .bubble {
+  background: var(--received);
+  border-top-left-radius: 2px;
+}
+
+.bubble .message-text {
+  font-size: 14.5px;
+  line-height: 1.4;
+  color: var(--text);
+  word-wrap: break-word;
+}
+
+.bubble img {
+  max-width: 220px;
+  max-height: 280px;
+  border-radius: 6px;
+  display: block;
+  margin-bottom: 4px;
+  cursor: pointer;
+}
+
+/* رسالة صوتية */
+.voice-message {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 180px;
+  padding: 4px 0;
+}
+
+.play-btn {
+  width: 35px; height: 35px;
+  border-radius: 50%;
+  background: var(--primary-light);
+  border: none; color: white;
+  font-size: 16px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+}
+
+.waveform {
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 28px;
+}
+
+.waveform span {
+  width: 3px;
+  background: var(--primary-light);
+  border-radius: 2px;
+  animation: wave 1.2s infinite ease-in-out;
+}
+
+.waveform span:nth-child(2) { animation-delay: 0.1s; }
+.waveform span:nth-child(3) { animation-delay: 0.2s; }
+.waveform span:nth-child(4) { animation-delay: 0.3s; }
+.waveform span:nth-child(5) { animation-delay: 0.4s; }
+
+@keyframes wave {
+  0%,100% { height: 5px; }
+  50% { height: 20px; }
+}
+
+.voice-duration {
+  font-size: 12px;
+  color: var(--text-light);
+  min-width: 35px;
+}
+
+.message-footer {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 4px;
+  margin-top: 3px;
+}
+
+.message-time {
+  font-size: 11px;
+  color: var(--text-light);
+}
+
+.message-sent .message-time { color: #5f7d5e; }
+.check-icon { color: #53bdeb; }
+
+/* شريط الإدخال */
+.input-area {
+  background: #f0f0f0;
+  padding: 8px 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.input-tools {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  background: white;
+  border-radius: 24px;
+  padding: 4px 10px;
+}
+
+.tool-btn {
+  background: none;
+  border: none;
+  font-size: 18px;
+  cursor: pointer;
+  padding: 6px;
+  border-radius: 50%;
+  color: #54656f;
+}
+
+.text-input-wrapper {
+  flex: 1;
+  margin: 0 5px;
+}
+
+.text-input-wrapper input {
+  width: 100%;
+  border: none;
+  outline: none;
+  font-size: 15px;
+  padding: 6px 0;
+}
+
+.mic-btn, .send-btn {
+  width: 46px; height: 46px;
+  border-radius: 50%;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 20px;
+  transition: transform 0.2s;
+}
+
+.mic-btn {
+  background: var(--primary);
+  color: white;
+}
+
+.send-btn {
+  background: var(--primary);
+  color: white;
+}
+
+/* نافذة المكالمة */
+.call-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.9);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.call-overlay.active { display: flex; }
+
+.call-card {
+  text-align: center;
+  color: white;
+}
+
+.call-avatar {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  margin-bottom: 20px;
+}
+
+.call-avatar.pulse {
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%,100% { box-shadow: 0 0 0 0 rgba(37,211,102,0.4); }
+  50% { box-shadow: 0 0 0 25px rgba(37,211,102,0); }
+}
+
+.call-name { font-size: 24px; margin-bottom: 10px; }
+.call-status { font-size: 16px; opacity: 0.9; margin-bottom: 15px; }
+.call-timer { font-size: 28px; font-weight: bold; margin-bottom: 20px; }
+
+.call-actions {
+  display: flex;
+  gap: 20px;
+  justify-content: center;
+  margin-top: 20px;
+}
+
+.call-action {
+  width: 50px; height: 50px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255,255,255,0.2);
+  color: white;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.call-end {
+  width: 60px; height: 60px;
+  border-radius: 50%;
+  border: none;
+  background: var(--danger);
+  color: white;
+  font-size: 24px;
+  cursor: pointer;
+}
+
+/* نافذة التسجيل الصوتي */
+.recording-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.85);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 1100;
+}
+
+.recording-overlay.active { display: flex; }
+
+.recording-box {
+  text-align: center;
+  color: white;
+}
+
+.recording-animation {
+  display: flex;
+  gap: 4px;
+  justify-content: center;
+  margin-bottom: 20px;
+  height: 40px;
+  align-items: flex-end;
+}
+
+.wave-bar {
+  width: 5px;
+  background: var(--danger);
+  border-radius: 3px;
+  animation: wave 0.8s infinite ease-in-out;
+}
+
+.wave-bar:nth-child(2) { animation-delay: 0.1s; height: 20px; }
+.wave-bar:nth-child(3) { animation-delay: 0.2s; height: 30px; }
+.wave-bar:nth-child(4) { animation-delay: 0.3s; height: 25px; }
+.wave-bar:nth-child(5) { animation-delay: 0.4s; height: 15px; }
+
+.recording-text { font-size: 18px; margin-bottom: 10px; }
+.recording-time-display { font-size: 24px; font-weight: bold; margin-bottom: 20px; }
+
+.stop-recording-btn {
+  background: var(--danger);
+  border: none;
+  color: white;
+  padding: 12px 30px;
+  border-radius: 30px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+/* نافذة عرض الوسائط */
+.media-viewer {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.95);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 1200;
+}
+
+.media-viewer.active { display: flex; }
+
+.close-viewer {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  background: rgba(255,255,255,0.2);
+  border: none;
+  color: white;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.viewer-content img,
+.viewer-content video {
+  max-width: 90%;
+  max-height: 80vh;
+  border-radius: 10px;
+}
+
+/* محرر البروفايل */
+.profile-editor {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.7);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 1300;
+}
+
+.profile-editor.active { display: flex; }
+
+.editor-card {
+  background: white;
+  border-radius: 20px;
+  padding: 25px;
+  width: 90%;
+  max-width: 350px;
+  text-align: center;
+}
+
+.editor-avatar-section {
+  margin: 20px 0;
+}
+
+.editor-avatar-section img {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin-bottom: 10px;
+}
+
+.change-photo-btn {
+  background: var(--primary-light);
+  border: none;
+  color: white;
+  padding: 8px 20px;
+  border-radius: 20px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.editor-field {
+  text-align: right;
+  margin: 15px 0;
+}
+
+.editor-field label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 5px;
+  color: var(--text);
+}
+
+.editor-input {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  font-size: 16px;
+  outline: none;
+}
+
+.editor-buttons {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.save-profile-btn, .cancel-profile-btn {
+  flex: 1;
+  padding: 10px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+.save-profile-btn {
+  background: var(--primary);
+  color: white;
+}
+
+.cancel-profile-btn {
+  background: #eee;
+  color: var(--text);
+}
+
+/* زر التمرير لأسفل */
+.scroll-down-btn {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--primary);
+  border: none;
+  color: white;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  font-size: 20px;
+  cursor: pointer;
+  box-shadow: var(--shadow-md);
+  z-index: 5;
+}

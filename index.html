@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#075e54">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='50' fill='%2325d366'/%3E%3Ctext x='50' y='70' text-anchor='middle' fill='white' font-size='50' font-family='Arial'%3EY%3C/text%3E%3C/svg%3E">
+  <title>Yasserfan - واتساب تيليجرام</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- شاشة التحميل -->
+  <div class="splash-screen" id="splashScreen">
+    <div class="splash-logo">💬</div>
+    <div class="splash-title">Yasserfan</div>
+    <div class="splash-subtitle">محادثة مباشرة مع بوت تيليجرام</div>
+    <div class="splash-loader"><div class="loader-bar"></div></div>
+  </div>
+
+  <!-- التطبيق الرئيسي -->
+  <div class="phone-frame">
+    <!-- شريط الحالة العلوي -->
+    <div class="status-bar">
+      <span class="time-display" id="timeDisplay">12:00</span>
+      <div class="status-icons">
+        <span>📶</span><span>WiFi</span><span>🔋</span>
+      </div>
+    </div>
+
+    <!-- هيدر المحادثة -->
+    <header class="chat-header">
+      <button class="back-btn" id="backBtn">←</button>
+      <div class="profile-area" id="profileTrigger">
+        <div class="avatar-wrapper">
+          <img id="headerAvatar" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='50' fill='%2325d366'/%3E%3Ctext x='50' y='70' text-anchor='middle' fill='white' font-size='50' font-family='Arial'%3EY%3C/text%3E%3C/svg%3E" alt="Yasserfan" class="avatar-img">
+          <span class="online-dot"></span>
+        </div>
+        <div class="profile-text">
+          <h2 class="contact-name" id="headerName">Yasserfan</h2>
+          <span class="contact-status" id="headerStatus">متصل الآن</span>
+        </div>
+      </div>
+      <div class="header-buttons">
+        <button class="icon-btn" id="voiceCallBtn">📞</button>
+        <button class="icon-btn" id="videoCallBtn">📹</button>
+        <button class="icon-btn" id="menuBtn">⋮</button>
+      </div>
+    </header>
+
+    <!-- صندوق الرسائل -->
+    <div class="messages-area" id="messagesArea">
+      <div class="messages-list" id="messagesList"></div>
+      <button class="scroll-down-btn" id="scrollDownBtn" style="display:none;">↓</button>
+    </div>
+
+    <!-- شريط الكتابة -->
+    <div class="input-area">
+      <div class="input-tools">
+        <button class="tool-btn" id="emojiBtn">😊</button>
+        <button class="tool-btn" id="attachBtn">📎</button>
+        <div class="text-input-wrapper">
+          <input type="text" id="messageInput" placeholder="رسالة..." autocomplete="off">
+        </div>
+        <button class="tool-btn" id="cameraBtn">📷</button>
+      </div>
+      <button class="mic-btn" id="micBtn">🎤</button>
+      <button class="send-btn" id="sendBtn" style="display:none;">➤</button>
+      <input type="file" id="fileInput" accept="image/*,video/*,audio/*" multiple style="display:none;">
+      <input type="file" id="cameraInput" accept="image/*" capture="camera" style="display:none;">
+    </div>
+  </div>
+
+  <!-- نافذة المكالمة الصوتية -->
+  <div class="call-overlay" id="voiceCallOverlay">
+    <div class="call-card">
+      <img id="callAvatar" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='50' fill='%2325d366'/%3E%3Ctext x='50' y='70' text-anchor='middle' fill='white' font-size='50'%3EY%3C/text%3E%3C/svg%3E" alt="Yasserfan" class="call-avatar pulse">
+      <h3 class="call-name">Yasserfan</h3>
+      <div class="call-status" id="voiceCallStatus">جارٍ الاتصال...</div>
+      <div class="call-timer" id="voiceCallTimer" style="display:none;">00:00</div>
+      <div class="call-actions">
+        <button class="call-action" id="muteCallBtn">🎤</button>
+        <button class="call-end" id="endVoiceCallBtn">📞</button>
+        <button class="call-action" id="speakerCallBtn">🔊</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة التسجيل الصوتي -->
+  <div class="recording-overlay" id="recordingOverlay">
+    <div class="recording-box">
+      <div class="recording-animation">
+        <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+      </div>
+      <p class="recording-text">جارٍ التسجيل...</p>
+      <p class="recording-time-display" id="recordingTimeDisplay">00:00</p>
+      <button class="stop-recording-btn" id="stopRecordingBtn">إيقاف وإرسال</button>
+    </div>
+  </div>
+
+  <!-- نافذة عرض الوسائط -->
+  <div class="media-viewer" id="mediaViewer">
+    <button class="close-viewer" id="closeMediaViewer">✕</button>
+    <div class="viewer-content" id="viewerContent"></div>
+  </div>
+
+  <!-- نافذة تعديل البروفايل -->
+  <div class="profile-editor" id="profileEditor">
+    <div class="editor-card">
+      <h3>الملف الشخصي</h3>
+      <div class="editor-avatar-section">
+        <img id="editorAvatarImg" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='50' fill='%2325d366'/%3E%3Ctext x='50' y='70' text-anchor='middle' fill='white' font-size='50'%3EY%3C/text%3E%3C/svg%3E" alt="الصورة الشخصية">
+        <button class="change-photo-btn" id="changePhotoBtn">تغيير الصورة</button>
+        <input type="file" id="profilePhotoInput" accept="image/*" style="display:none;">
+      </div>
+      <div class="editor-field">
+        <label>الاسم</label>
+        <input type="text" id="profileNameInput" value="Yasserfan" class="editor-input">
+      </div>
+      <div class="editor-buttons">
+        <button class="save-profile-btn" id="saveProfileBtn">حفظ</button>
+        <button class="cancel-profile-btn" id="cancelProfileBtn">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
